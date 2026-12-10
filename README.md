@@ -1,77 +1,73 @@
-# Royal Trump Enterprises — Sales Intelligence Dashboard
+# Royal Trump Enterprises: Sales Intelligence Dashboard (Excel)
 
-A Business Intelligence system built in Excel that turns daily cyber café sales transactions into a live, auto-updating dashboard — covering revenue tracking, service performance, and category analysis for a small business in Nairobi, Kenya.
+An Excel business-intelligence workbook for a cyber café in Nairobi, Kenya. It turns a hand-kept daily sales log into a structured system with a data-entry sheet, automatic categorisation, pivot summaries and a KPI dashboard. The café offers printing, photocopying, lamination, e-Citizen and government services, licence renewals and insurance.
 
-**Prepared by:** Doreen Wathimu
+**Status:** Module 1 (sales intelligence) is a working prototype on three weeks of data (12 January – 2 February 2026). Styling and some category edge cases are still in progress.
 
----
+## The problem
 
-## Overview
+Sales were logged by hand with inconsistent service names. Rent, owner withdrawals and personal spending were mixed in with sales, and there was no way to see trends or top services.
 
-Royal Trump Enterprises is a cyber café offering printing, photocopying, lamination, government document services (e-Citizen, DL renewal, passport applications), and related services. Daily sales were originally logged by hand into a spreadsheet with inconsistent naming, mixed-in expenses, and no way to see trends or top performers at a glance.
+## How the workbook works
 
-This project rebuilds that raw log into a structured BI system with:
-
-- A clean, repeatable **data entry workflow**
-- A **lookup-based categorization engine** so every transaction is automatically classified
-- **Pivot tables** summarizing revenue by category, service, month, week, and day
-- A live **Dashboard** with KPI cards and four charts that update automatically as new sales are entered
-- A documented **data quality process** showing what was cleaned and why
-
-## Business Objective
-
-> Design a Business Intelligence system that transforms daily sales transactions into meaningful insights for decision-making — enabling monitoring of revenue trends, identification of high-performing services, evaluation of category performance, and a foundation for future financial and credit management modules.
-
-## Dashboard Preview
-
-The Dashboard sheet includes:
-
-- **KPI row** — Total Revenue, Total Transactions, Average Sale Value, Highest Single Sale
-- **Revenue by Category** — pie chart showing each category's share of total revenue
-- **Revenue by Service** — top services ranked by income
-- **Monthly Revenue Trend** — line chart tracking revenue over time
-- **Sales by Day of Week** — bar chart identifying the busiest trading days
-
-## Workbook Structure
+```
+DATA_INPUT  ──►  LOOKUPS (VLOOKUP: service → category)  ──►  RAW_DATA  ──►  PIVOT_TABLES  ──►  DASHBOARD
+ date, service,                                               (formulas pull     by category,      KPI cards
+ amount                                                        each input row)   service, day…     + 4 charts
+```
 
 | Sheet | Purpose |
 |---|---|
-| `README` | Project overview, objective, and scope (in-workbook version of this file) |
-| `DATA_INPUT` | Daily entry point — type Date, Service, and Amount; Category fills in automatically |
-| `RAW_DATA` | Full historical transaction log, cleaned and structured for analysis |
-| `LOOKUPS` | Service-to-category mapping table used to auto-classify every transaction |
-| `PIVOT_TABLES` | Revenue summarized by Category, Service, Month, Week, and Day |
-| `DASHBOARD` | The live visual summary — KPIs and charts, built on top of the pivot tables |
-| `DATA_QUALITY` | Documents the cleaning steps applied to the original raw data |
-| `EDA` | Exploratory summary metrics (revenue, transaction count, averages) |
-| `SETTINGS` | Workbook configuration (reserved for future automation) |
+| `DATA_INPUT` | Daily entry: date, service, amount and payment method. The category fills in automatically with `VLOOKUP` against `LOOKUPS`. |
+| `LOOKUPS` | Service-to-category mapping (17 categories) |
+| `RAW_DATA` | Full transaction log. Each row links to a `DATA_INPUT` row and adds the day, month and week number. |
+| `PIVOT_TABLES` | Revenue by date, service, category, month, week and day of the week |
+| `DASHBOARD` | KPI cards (total revenue, transactions, average sale and highest sale) and four pivot charts |
+| `EDA` | KPI formulas (`SUM`, `COUNTIF`, array `MAX`) feeding the dashboard cards |
+| `DATA_QUALITY` | Log of the cleaning: 70 blank separator rows removed, duplicates checked |
+| `README`, `SETTINGS` | In-workbook notes and reserved configuration |
 
-## How It Works
+## Results so far (12 January – 2 February 2026)
 
-1. **Enter a transaction** in `DATA_INPUT` — Date, Service, Amount.
-2. A `VLOOKUP` against the `LOOKUPS` table automatically assigns a Category.
-3. The entry flows into `RAW_DATA` via formula, joining the historical dataset.
-4. `PIVOT_TABLES` recalculates totals by category, service, and time period.
-5. `DASHBOARD` reflects the updated figures immediately — no manual refresh of formulas required.
+From the current `RAW_DATA`:
 
-## Data Quality Notes
+| Metric | Value |
+|---|---|
+| Recorded sales | KES 75,463 across 577 transactions |
+| Average sale | KES 131 |
+| Trading days | 20 |
 
-The original raw export contained 670 rows, including 70 entirely blank separator rows that were identified and removed. Entries that weren't genuine sales — rent payments, owner cash withdrawals, and a small number of personal/non-business expenses — were re-tagged into dedicated categories (`Rent / Fixed Expense`, `Owner Withdrawal`, `Personal / Non-Business`) so they no longer distort revenue and "top service" metrics. This process and its findings are logged in the `DATA_QUALITY` sheet.
+| Category | Revenue (KES) | Transactions |
+|---|---|---|
+| Printing | 20,343 | 243 |
+| DL & Licensing | 14,230 | 26 |
+| Photocopying | 11,545 | 94 |
+| Other Services | 6,750 | 37 |
+| Government Services | 5,860 | 15 |
+| Insurance | 4,995 | 89 |
 
-## Current Status
+- **Printing and photocopying** are the volume business: 337 of 577 transactions.
+- **Licensing and government services** bring in high value per transaction: 41 transactions earned KES 20,090, an average of about KES 490.
+- KES 535 tagged *Personal / Non-Business* is still inside the revenue total and should be excluded.
 
-**Module 1 — Sales Intelligence Dashboard:** in progress. Core data pipeline (input → categorization → pivot tables → dashboard) is functional; visual styling and a few category edge cases are still being refined.
+## Known issues (being fixed)
+
+- **Pivot tables need a refresh.** Their saved totals (KES 132,836) predate the latest re-tagging, so the dashboard charts and the KPI cards (KES 75,463) disagree until you run **Data → Refresh All**.
+- **The KPI formulas use fixed ranges** (`RAW_DATA!E2:E873`). `RAW_DATA` links to input rows up to row 1,640, so later entries would be missed.
+- The category summary in `EDA` is typed in, not calculated, so it doesn't update.
 
 ## Roadmap
 
-- [ ] Finish dashboard visual styling (color theme, card layout)
-- [ ] Resolve remaining "Other Services" catch-all entries for cleaner category reporting
-- **Financial Dashboard** — expenses, profit margins, budget tracking
-- **Credit Management Dashboard** — customer credit/debt tracking
-- **Automation & Reporting** — scheduled summaries, reduced manual upkeep
+- Fix the issues above and finish the dashboard styling
+- Reduce "Other Services" entries with more lookup mappings
+- **Module 2:** financial dashboard covering expenses, profit and budget
+- **Module 3:** credit management covering customer credit and debts
+- Automated weekly summaries
 
 ## Tools
 
-- Microsoft Excel (formulas, PivotTables, PivotCharts)
-- `VLOOKUP`, `SUMIFS`/`COUNTIFS`, array formulas
-- Manual data cleaning and validation
+Microsoft Excel: `VLOOKUP`, `IFERROR`, `SUMIFS`/`COUNTIFS`, array formulas, PivotTables, PivotCharts and a macro-enabled workbook (`.xlsm`).
+
+## Author
+
+**Doreen Wathimu Gitari**, Data Analyst · [GitHub](https://github.com/Love-Reen)
